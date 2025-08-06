@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Iniciar llamada Twilio</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .result { margin-top: 20px; padding: 10px; border-radius: 5px; }
+        .success { background-color: #d4edda; color: #155724; }
+        .error { background-color: #f8d7da; color: #721c24; }
+        .loading { background-color: #d1ecf1; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>Llamada automática</h1>
+    <input type="text" id="phone" placeholder="Número (+57...)">
+    <button id="callBtn" onclick="makeCall()">Llamar</button>
+    <div id="result"></div>
+    
+    <script>
+        async function makeCall() {
+            const phone = document.getElementById('phone').value;
+            const resultDiv = document.getElementById('result');
+            const button = document.getElementById('callBtn');
+            
+            // Validación básica
+            if (!phone) {
+                resultDiv.innerHTML = '<div class="result error">Por favor ingresa un número</div>';
+                return;
+            }
+            
+            // Estado de carga
+            button.disabled = true;
+            button.textContent = 'Llamando...';
+            resultDiv.innerHTML = '<div class="result loading">Iniciando llamada...</div>';
+            
+            try {
+                const res = await fetch('http://localhost:3000/api/call', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to: phone })
+                });
+                
+                const data = await res.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="result success">¡Llamada iniciada! SID: ${data.sid}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">Error: ${data.error || data.details}</div>`;
+                }
+                
+            } catch (error) {
+                console.error('Error en fetch:', error);
+                resultDiv.innerHTML = `<div class="result error">Error de conexión: ${error.message}</div>`;
+            } finally {
+                // Restaurar botón
+                button.disabled = false;
+                button.textContent = 'Llamar';
+            }
+        }
+    </script>
+</body>
+</html>
